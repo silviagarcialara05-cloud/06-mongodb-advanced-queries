@@ -1,0 +1,244 @@
+// Scripts Proyecto: Modelos de datos NoSQL
+// Bases de Datos para el BigData
+// Silvia Celigueta Rebolé y Silvia García Lara
+
+// 1. MONITORIZACIÓN DE MongoDB
+// APARTADO A
+mongostat --discover
+
+// APARTADO B
+mongotop 5
+
+
+// 2. IMPORTACIÓN DE COLECCIONES
+// APARTADO A
+mongoimport --db Proyecto --collection city_inspections --file "C:\Users\Usuario\Desktop\UNIR\Asignaturas\Primer semestre\Bases de Datos para el BigData\Actividades\Actividad 3\act-grupal-city_inspections.json"
+
+// APARTADO B
+for %f in ("C:\Users\Usuario\Desktop\UNIR\Asignaturas\Primer semestre\Bases de Datos para el BigData\Actividades\Actividad 3\act-grupal-countries-small.json" "C:\Users\Usuario\Desktop\UNIR\Asignaturas\Primer semestre\Bases de Datos para el BigData\Actividades\Actividad 3\act-grupal-countries-big.json") do mongoimport --db Proyecto --collection %~nf --file %f
+
+// APARTADO C
+use Proyecto
+show collections
+db.city_inspections.countDocuments()
+db[“act-grupal-countries-small”].countDocuments()
+db[“act-grupal-countries-big”].countDocuments()
+
+
+// 3. EXPORTACIÓN DE LA BASE DE DATOS
+mongoexport --db Proyecto --collection city_inspections --out city_inspections_export.json
+mongoexport --db Proyecto --collection act-grupal-countries-small --out countries_small_export.json
+mongoexport --db Proyecto --collection act-grupal-countries-big --out countries_big_export.json
+
+
+// 4. RESTAURACIÓN DE LA BASE DE DATOS
+mongorestore --port 27017 "C:\Users\Usuario\Desktop\dump"
+
+show dbs
+use people
+show collections
+db.people.countDocuments()
+
+
+// 5. CASO DE USO
+// 5.1
+
+// APARTADO E
+
+load("C:\\Users\\34611\\OneDrive - UNIR\\Bases de Datos para el 
+Big Data\\Actividad 3\\Actividad 3\\Entrega\\act-grupal
+openDataLocalesMadrid.js") 
+
+datos_insertar[0]
+
+// APARTADO G
+
+db.Terrazas.insertMany(datos_insertar)
+
+// APARTADO H
+
+// mongoimport --db Proyecto --collection Terrazas --file "ruta/al/archivo.json" --jsonArray
+
+// 5.2
+
+
+// APARTADO A
+
+db.Terrazas.updateMany({ 
+desc_barrio_local: "GUINDALERA",  
+desc_distrito_local: "SALAMANCA", 
+desc_periodo_terraza: "Estacional" 
+}, 
+{  
+8 
+$set:{  
+desc_situacion_local: "Cerrado",  
+id_situacion_local: 2,  
+desc_situacion_terraza: "Cerrada",  
+id_situacion_terraza: 2 
+}  
+} 
+) 
+
+// APARTADO B
+
+db.Terrazas.updateMany(  
+{  
+desc_ubicacion_terraza: "Acera" 
+},  
+[  
+{  
+$set: 
+{  
+inspeccionar: {$gt: ["$mesas_es", 10]} 
+} 
+}  
+]  
+)
+// APARTADO C
+
+db.Terrazas.updateMany( 
+{ inspeccionar: true },  
+[  
+{  
+$set: {  
+mesas_aux_ra: {  
+$convert: {  
+},  
+input: "$mesas_aux_ra",  
+to: "int",  
+onError: 0,  
+onNull: 0  
+}  
+sillas_ra: {  
+$convert: {  
+input: "$sillas_ra",  
+to: "int",  
+onError: 0,  
+onNull: 0  
+}  
+}  
+}, {  
+}  
+$set: {  
+mesas_aux_es: { $add: ["$mesas_aux_es", 2] }, 
+mesas_aux_ra: { $add: ["$mesas_aux_ra", 2] }, 
+sillas_es: { $add: ["$sillas_es", 8] },  
+sillas_ra: { $add: ["$sillas_ra", 8] } } } ]) 
+
+
+// APARTADO D
+
+db.Terrazas.updateMany( 
+  { inspeccionar: false }, 
+  [ 
+    { 
+      $set: { 
+        estado: { 
+          $switch: { 
+            branches: [ 
+              { 
+                case: { $lt: ["$sillas_es", 10] }, 
+                then: 1 
+              }, 
+              { 
+                case: { 
+                  $and: [ 
+                    { $gte: ["$sillas_es", 10] }, 
+                    { $lte: ["$sillas_es", 20] } 
+                  ] 
+                }, 
+                then: 2 
+              }, 
+              { 
+ 
+ 
+                case: { $gt: ["$sillas_es", 20] }, 
+                then: 3 
+              } 
+            ], 
+            default: null 
+          }      }      }   }  ])
+
+// APARTADO E
+
+db.Terrazas.updateMany( 
+  { 
+    desc_periodo_terraza: "Estacional", 
+    hora_fin_LJ_es: { $gt: "00:00:00" } 
+  }, 
+  { 
+    $set: {hora_fin_LJ_es: "00:00:00"} 
+  } 
+)
+
+// APARTADO F
+
+db.Terrazas.updateMany( 
+  {  
+desc_periodo_terraza: "Estacional",  
+ 
+ 
+hora_fin_VS_es: "2:30:00" }, 
+  { $set: { hora_fin_VS_es: "2:00:00" }  
+} 
+)
+
+// APARTADO G
+
+db.Terrazas.updateMany( 
+  { DESC_NOMBRE: { $regex: /^ALCALA$/i } }, 
+  { $set: { inspeccionar: true } } 
+)
+
+// APARTADO H
+
+db.Terrazas.updateMany( 
+  {  
+desc_situacion_terraza: "Abierta"}, 
+  {  
+    $set: {  
+      revision: {  
+        prox_inspeccion: 10,  
+        puntuacion: 80,  
+        comentario: "separar las mesas" } }}) 
+
+// APARTADO I
+
+db.Terrazas.aggregate([ 
+{ $match: { desc_distrito_local: "VILLAVERDE"} }, 
+{ $out: "Zona1"} 
+]) 
+
+// APARTADO J
+
+db.Terrazas.aggregate([ 
+{ $match: {  
+desc_distrito_local: "SALAMANCA",  
+desc_barrio_local: "CASTELLANA"  
+}  
+}, 
+{ $out: "Zona2"} 
+]) 
+
+
+// 6. MODELO EN Neo4j
+// APARTADO A
+CREATE 
+(b1:Barrio {nombre:"Centro", distrito:"Centro"}),
+(b2:Barrio {nombre:"Salamanca", distrito:"Salamanca"}),
+
+(l1:Local {nombre:"Bar Sol", direccion:"Calle Mayor 1", aforo:50}),
+(l2:Local {nombre:"Café Luna", direccion:"Calle Serrano 10", aforo:30}),
+
+(t1:Terraza {tipo:"Veladores", mesas:5}),
+(t2:Terraza {tipo:"Cerrada", mesas:8}),
+
+(b1)-[:TIENE_LOCAL]->(l1),
+(b2)-[:TIENE_LOCAL]->(l2),
+
+(l1)-[:TIENE_TERRAZA {autorizada:true}]->(t1),
+(l2)-[:TIENE_TERRAZA {autorizada:true}]->(t2);
+
+MATCH (n)-[r]->(m)
+RETURN n,r,m;
